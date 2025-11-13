@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>!! SYSTEM COMPROMISED !!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { height:100%; margin:0; background:#000000; overflow:hidden; }
+    canvas { display:block; }
+    .overlay { position:fixed; top:20px; left:20px; color:#00ff66; font-family: monospace; }
+    .note { position:fixed; bottom:20px; left:20px; color:#99ff99; font-family: monospace; opacity:0.8; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div class="overlay">!! DEVICE COMPROMISED !!</div>
+  <div class="note">Simulation only — no harmful code present. Page id: <b>pd53bat1lmwsdi2j</b></div>
+  <script>
+    // Matrix-style falling binary
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    function resize(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const fontSize = 16;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = Array(columns).fill(0);
+
+    function randBinary(){ return Math.random() > 0.5 ? '1' : '0'; }
+
+    function draw(){
+      // translucent black background to create trail effect
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#00ff66'; // green
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = randBinary();
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+
+        ctx.fillText(text, x, y);
+
+        if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+
+    // Start animation
+    setInterval(draw, 50);
+
+    // Accessibility: stop animation if page hidden
+    document.addEventListener('visibilitychange', function(){ 
+      if (document.hidden) clearInterval(window._matrixInterval);
+    });
+
+    // Keep reference for potential clearing
+    window._matrixInterval = setInterval(draw, 50);
+  </script>
+</body>
+</html>
